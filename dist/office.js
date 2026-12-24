@@ -15,27 +15,31 @@ const loadedTools = new Set();
 let activeTool;
 let transition;
 
+function prepareTool(name) {
+  if (!Object.hasOwn(tools, name) || frames.has(name)) return;
+  const [title, folder] = tools[name];
+  const frame = document.createElement('iframe');
+  frame.className = 'tool-frame';
+  frame.title = title;
+  frame.hidden = true;
+  frame.addEventListener('load', () => {
+    loadedTools.add(name);
+    if (location.hash === '#' + name) showTool();
+  }, {once: true});
+  frame.src = './tools/' + folder + '/index.html';
+  frames.set(name, frame);
+  workspace.append(frame);
+}
+
 function showTool() {
   const route = location.hash.slice(1);
   const active = Object.hasOwn(tools, route) ? route : 'home';
   const isHome = active === 'home';
-  if (!isHome && !frames.has(active)) {
-    const [title, folder] = tools[active];
-    const frame = document.createElement('iframe');
-    frame.className = 'tool-frame';
-    frame.title = title;
-    frame.src = './tools/' + folder + '/index.html';
-    frame.hidden = true;
-    frame.addEventListener('load', () => {
-      loadedTools.add(active);
-      showTool();
-    }, {once: true});
-    frames.set(active, frame);
-    workspace.append(frame);
-  }
-
   // Keep the previous screen visible until the requested page is ready.
-  if (!isHome && !loadedTools.has(active)) return;
+  if (!isHome) {
+    prepareTool(active);
+    if (!loadedTools.has(active)) return;
+  }
   if (active === activeTool) return;
   home.hidden = !isHome;
   workspace.hidden = isHome;
@@ -70,3 +74,5 @@ document.addEventListener('click', event => {
   showTool();
 });
 showTool();
+
+for (const name of Object.keys(tools)) prepareTool(name);
