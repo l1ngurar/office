@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), KEY='imei-writeoff-prototype-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={groups:[],last:null,size:20,theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'},pending=[],busy=false,timer;
+let state={groups:[],last:null,size:20},pending=[],busy=false,timer;
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.groups))state={...state,...saved};}catch{showError('Не удалось прочитать сохранённый список. Исходные файлы можно загрузить заново.');}
 function save(){
  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
@@ -9,7 +9,7 @@ function save(){
 }
 function toast(s){$('toast').textContent=s;$('toast').classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('visible'),2300);}
 function showError(s){$('errors').textContent=s;$('errors').hidden=!s;}
-function settings(){document.documentElement.dataset.theme=state.theme;document.documentElement.style.setProperty('--imei-size',state.size+'px');$('size').value=state.size;}
+function settings(){document.documentElement.style.setProperty('--imei-size',state.size+'px');$('size').value=state.size;}
 const nodes=(x,n)=>[...x.getElementsByTagNameNS('*',n)];
 async function parseBook(file){
  const zip=await JSZip.loadAsync(await file.arrayBuffer());
@@ -235,7 +235,7 @@ window.addEventListener('storage',event=>{
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag');};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');loadFiles([...e.dataTransfer.files]);};
 $('search').oninput=render;
 $('historyStore').onchange=()=>{render();enter($('groups'));};
-$('size').oninput=e=>{state.size=+e.target.value;settings();save();};$('theme').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';settings();save();};
+$('size').oninput=e=>{state.size=+e.target.value;settings();save();};
 $('groups').onkeydown=e=>{if(e.target.matches('[data-collapse]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.target.click();}};
 $('groups').onclick=e=>{const head=e.target.closest('[data-collapse]');if(head){const id=head.dataset.collapse;const opening=!expandedHistory.has(id);if(opening)expandedHistory.add(id);else expandedHistory.delete(id);render();if(opening)enter(document.querySelector(`[data-group="${id}"] .group-details`));document.querySelector(`[data-collapse="${id}"]`)?.focus({preventScroll:true});return;}const b=e.target.closest('button');if(!b)return;if(b.dataset.copy)copy(b.dataset.copy);if(b.dataset.reset){locate(b.dataset.reset).copied=false;if(state.last===b.dataset.reset)state.last=null;save();render();}if(b.dataset.delete){const id=b.dataset.delete;confirmAction('Удалить поставку?','Будут удалены список и его отметки. Исходный Excel-файл останется на компьютере.',()=>{state.groups=state.groups.filter(g=>g.id!==id);save();render();});}if(b.dataset.finish){const g=state.groups.find(g=>g.id===b.dataset.finish);if(g.complete){g.complete=false;save();render();}else finishGroup(g);}};
 settings();render();
