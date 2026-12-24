@@ -33,7 +33,7 @@ async function build() {
   try {
     const staged = path.join(temporary, 'site');
     await fs.mkdir(staged);
-    for (const file of ['index.html', 'office.css', 'office.js']) {
+    for (const file of ['index.html', 'office.css', 'office.js', 'favicon.svg']) {
       await copyAsset(path.join(shell, file), path.join(staged, file));
     }
     const commits = {};
