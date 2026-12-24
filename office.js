@@ -9,6 +9,7 @@ const tools = {
 const home = document.getElementById('home');
 const workspace = document.getElementById('workspace');
 const standalone = document.getElementById('openStandalone');
+const favicon = document.querySelector('link[rel="icon"]');
 const frames = new Map();
 const loadedTools = new Set();
 let activeTool;
@@ -50,6 +51,7 @@ function showTool() {
     );
   }
   activeTool = active;
+  favicon.href = isHome ? './favicon.svg' : './tools/' + tools[active][1] + '/favicon.svg';
 
   for (const link of document.querySelectorAll('.brand, nav a')) {
     const selected = link.hash === '#' + active;
