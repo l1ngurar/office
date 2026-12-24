@@ -46,7 +46,8 @@ jobs:
           git worktree add --detach "$stage" HEAD
           if git ls-remote --exit-code origin refs/heads/deploy; then
             git fetch --no-tags origin refs/heads/deploy
-            git -C "$stage" checkout --detach FETCH_HEAD
+            deploy_head=$(git rev-parse FETCH_HEAD)
+            git -C "$stage" checkout --detach "$deploy_head"
             git -C "$stage" rm -r -- .
           else
             status=$?
