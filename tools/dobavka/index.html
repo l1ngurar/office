@@ -2177,6 +2177,7 @@ function renderSuppliers() {
   const count = totalCount(current.suppliers) + batch().imeis.length;
   $("total").textContent = `Трубок: ${count}`;
   $("finish").disabled = $("saveAddition").disabled = !count;
+  $("saveAddition").textContent = draft().historyEntryId ? "Сохранить правки" : "Сохранить";
   $("openSummary").disabled = !count;
   const lines = [];
   current.suppliers.forEach((group, index) => {
@@ -3107,12 +3108,17 @@ $("importXlsxFile").onchange = async event => {
   }
 };
 async function openHistoryDraft(entry) {
-  if (draftHasContent(draft()) && !await askAction("Заменить черновик?", `Сейчас в буфере «${draft().name}». Копия из истории займёт его место.`, "Открыть копию", { danger: true })) return;
+  if (draftHasContent(draft()) && !await askAction("Заменить черновик?", `Сейчас в буфере «${draft().name}». Вместо него откроется выбранная добавка из истории.`, "Открыть для правки", { danger: true })) return;
+  const historyEntryId = entry.id ?? crypto.randomUUID();
   const suppliers = structuredClone(entry.suppliers);
   if (!suppliers.length) suppliers.push(newSupplier(1));
   renumberSuppliers(suppliers);
   sortSupplierBatches(suppliers);
-  const next = { ...state, draft: { ...newDraft(), name: entry.name, suppliers } };
+  const next = {
+    ...state,
+    draft: { ...newDraft(), name: entry.name, suppliers, historyEntryId },
+    history: state.history.map(saved => saved === entry ? { ...saved, id: historyEntryId } : saved)
+  };
   if (!save(next)) return;
   state = next;
   workContext = "history";
@@ -4040,10 +4046,20 @@ $("cancelBatchEdit").onclick = () => {
 async function finishAddition(wantDownload) {
   const anchor = actionRect(document.activeElement);
   const snapshot = structuredClone(draft());
+  const original = snapshot.historyEntryId
+    ? state.history.find(entry => entry.id === snapshot.historyEntryId)
+    : null;
+  if (original) {
+    const action = wantDownload ? "Обновить и скачать" : "Обновить запись";
+    if (!await askAction("Обновить добавку?", `Правки заменят запись «${original.name}» в истории.`, action)) return;
+  } else if (snapshot.historyEntryId) {
+    if (!await askAction("Исходная запись удалена", "Сохранить правки отдельной добавкой?", "Сохранить отдельно")) return;
+  }
   if (!await closeBatch(false, true)) return;
   const entry = {
+    id: original?.id ?? crypto.randomUUID(),
     name: draft().name.trim() || `Добавка от ${dateLabel(timestamp())}`,
-    date: timestamp(),
+    date: original?.date ?? timestamp(),
     suppliers: draft().suppliers.filter(group => supplierCount(group) > 0)
   };
   if (!entry.suppliers.length) return;
@@ -4058,7 +4074,10 @@ async function finishAddition(wantDownload) {
       return;
     }
   }
-  const next = { ...state, draft: newDraft(), history: [entry, ...state.history] };
+  const history = original
+    ? state.history.map(saved => saved.id === original.id ? entry : saved)
+    : [entry, ...state.history];
+  const next = { ...state, draft: newDraft(), history };
   if (!save(next)) {
     state.draft = snapshot;
     render();
@@ -4069,14 +4088,16 @@ async function finishAddition(wantDownload) {
   if (blob) download(blob, fileName(entry.name) + ".xlsx");
   resizeWorkspaceCards(true);
   render();
-  notify(blob ? "Добавка сохранена. Файл XLSX сформирован." : "Добавка сохранена в истории.", false, anchor);
+  const message = original ? "Запись в истории обновлена." : "Добавка сохранена в истории.";
+  notify(blob ? message + " Файл XLSX сформирован." : message, false, anchor);
 }
 $("saveAddition").onclick = () => finishAddition(false);
 $("finish").onclick = () => finishAddition(true);
 $("workTab").onclick = () => resizeWorkspaceCards(true);
 $("clearDraft").onclick = async () => {
   if (!await askAction("Очистить добавку?", "Партии, IMEI и поставщики текущей добавки будут удалены.", "Очистить добавку", { danger: true })) return;
-  const next = { ...state, draft: { ...newDraft(), name: draft().name } };
+  const historyEntryId = draft().historyEntryId;
+  const next = { ...state, draft: { ...newDraft(), name: draft().name, historyEntryId } };
   if (!save(next)) return;
   state = next;
   $("scan").value = "";
@@ -4467,7 +4488,7 @@ function resizeWorkspaceCards(drafts) {
   });
 }
 const startResume = button("", () => {
-  workContext = "draft";
+  workContext = draft().historyEntryId ? "history" : "draft";
   resizeWorkspaceCards(false);
 }, "primary start-action resume-action");
 startResume.id = "resumeDraft";
