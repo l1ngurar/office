@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Списание · IMEI</title><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div id="homeSlot"><button id="navBack" aria-label="На главную" title="На главную"><svg viewBox="0 0 24 24"><path id="navPath" d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></button></div><div class="brand-copy"><h1>Списание</h1><p id="contextCaption">IMEI под рукой</p></div><button id="openHistory" class="header-tool" aria-label="История поставок" title="История поставок"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></button><button id="theme" class="icon" hidden title="Переключить тему" aria-label="Переключить тему"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg></button></header>
+<button id="resumeWork" class="resume" hidden><strong>Продолжить работу</strong><small id="homeSummary"></small></button>
+<section id="drop" class="upload"><div class="upload-icon">＋</div><h2>Добавьте поставки</h2><p>Перетащите файлы сюда или выберите их на компьютере</p><button id="choose" class="primary">Выбрать файлы</button><input id="files" type="file" accept=".xlsx" multiple hidden><small>Выгрузки поставок и заполненные шаблоны IMEI из расширения<br>Например: течфон 08-11.xlsx · год возьмём из файла</small></section>
+<details id="backupPanel" class="panel">
+  <summary>Резервная копия</summary>
+  <div class="actions">
+    <button id="exportBackup">Скачать копию</button>
+    <button id="openBackup">Добавить из копии</button>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</details>
+<section id="importPanel" hidden class="panel"><h2>Проверьте поставки</h2><p class="muted">Магазин и дату можно поправить перед добавлением.</p><div id="imports"></div><div class="actions"><button id="cancelImport">Отмена</button><button id="commitImport" class="primary">Добавить в список</button></div></section>
+<div id="errors" role="alert" hidden></div>
+<section id="workspace" hidden>
+<div class="toolbar"><input id="search" type="search" placeholder="IMEI, модель или магазин" aria-label="Поиск"><label class="size">Размер <input id="size" type="range" min="16" max="28" value="20" aria-label="Размер IMEI"></label></div>
+<div class="overview"><span id="total"></span><label id="historyFilter" hidden>Магазин <select id="historyStore"><option value="">Все магазины</option></select></label></div>
+<div id="groups"></div><p class="footnote">Клик по номеру — копирование. Отметка означает «скопировано», а не сохранение в HelloClient.</p>
+</section>
+<footer>Файлы обрабатываются на этом компьютере. Список сохраняется в этом браузере.</footer>
+</main><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm"><form method="dialog"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="actions"><button value="cancel">Отмена</button><button value="ok" id="confirmOk" class="primary">Подтвердить</button></div></form></dialog>
+<script src="jszip.min.js"></script><script src="app.js"></script></body></html>
+

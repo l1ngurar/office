@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Офис</title>
+  <link rel="stylesheet" href="office.css">
+  <script src="office.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#home"><span class="mark" aria-hidden="true">О</span>Офис</a>
+    <nav aria-label="Инструменты">
+      <a href="#dobavka">Добавка</a>
+      <a href="#picking">Лист подбора</a>
+      <a href="#imei">Списание</a>
+    </nav>
+    <a id="openStandalone" class="standalone" target="_blank" rel="noopener" hidden>Открыть отдельно</a>
+  </header>
+  <main>
+    <section id="home" class="home">
+      <h1>Офис</h1>
+      <p>Открой нужный инструмент. Когда вернёшься к нему, сможешь продолжить с того же места.</p>
+      <div class="cards">
+        <a href="#dobavka"><img class="tool-icon" src="tools/dobavka/favicon.svg" alt="" width="48" height="48"><strong>Добавка</strong><span>Новейшая разработка, убирающая Excel из процесса добавки трубок на склад</span></a>
+        <a href="#picking"><img class="tool-icon" src="tools/picking/favicon.svg" alt="" width="48" height="48"><strong>Лист подбора</strong><span>Вольная интерпретация листа подбора WB, только у нас дома</span></a>
+        <a href="#imei"><img class="tool-icon" src="tools/imei/favicon.svg" alt="" width="48" height="48"><strong>Списание</strong><span>Да, автосписание я пока не осилил, поэтому у меня есть это</span></a>
+      </div>
+    </section>
+    <div id="workspace" hidden></div>
+  </main>
+</body>
+</html>
