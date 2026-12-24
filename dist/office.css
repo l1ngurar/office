@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --page: light-dark(#f2f2f7,#101012);
+  --surface: light-dark(#fff,#1c1c1f);
+  --text: light-dark(#1c1c1e,#f5f5f7);
+  --muted: light-dark(#62636d,#a0a0a9);
+  --line: light-dark(#e2e2e9,#303036);
+  --accent: light-dark(#005fc7,#69b0ff);
+  --tint: light-dark(#e6f0ff,#1e3046);
+  background: var(--page);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100dvh; display: flex; flex-direction: column; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; padding: 10px clamp(12px,4vw,36px); background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; }
+.mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #007aff; color: white; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.standalone { margin-left: auto; padding: 8px; color: var(--accent); font-size: 14px; white-space: nowrap; }
+nav a { padding: 8px 11px; border-radius: 9px; font-size: 14px; font-weight: 600; }
+nav a:hover { background: var(--page); }
+nav a[aria-current="page"] { background: var(--tint); color: var(--accent); }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
+.home { width: min(100%, 900px); margin-inline: auto; overflow: auto; padding: clamp(24px,6vw,72px) clamp(14px,4vw,32px); }
+h1 { margin: 0; font-size: clamp(25px,5vw,36px); letter-spacing: -.03em; }
+p { color: var(--muted); line-height: 1.5; margin: 10px 0 24px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+.cards a { display: grid; align-content: start; gap: 8px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.cards a:hover { border-color: var(--accent); }
+.cards strong { font-size: 18px; }
+.cards a > span:last-child { color: var(--muted); line-height: 1.4; font-size: 14px; }
+.tool-icon { display: block; width: 48px; height: 48px; margin-bottom: 4px; }
+#workspace { flex: 1; min-height: 0; }
+.tool-frame { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 470px) {
+  .top { gap: 6px; }
+  .top nav { flex-basis: 100%; }
+  nav a { padding: 7px 8px; }
+}
+@media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
