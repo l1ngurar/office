@@ -1,0 +1,60 @@
+name: Build Office
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: office-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node build-from-github.cjs office-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: office
+          path: office-build
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: office
+          path: office-build
+      - name: Publish static files to deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/office-publish"
+          git worktree add --detach "$stage" HEAD
+          if git ls-remote --exit-code origin refs/heads/deploy; then
+            git fetch --no-tags origin refs/heads/deploy
+            git -C "$stage" checkout --detach FETCH_HEAD
+            git -C "$stage" rm -r -- .
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            git -C "$stage" switch --orphan office-static
+          fi
+          cp -a office-build/. "$stage/"
+          git -C "$stage" add --all
+          if git -C "$stage" diff --cached --quiet; then exit 0; fi
+          git -C "$stage" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Build Office from $GITHUB_SHA"
+          git -C "$stage" push origin HEAD:refs/heads/deploy
